@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Wall-E Worlds">
 <meta name="theme-color" content="#05061a">
 <meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="description" content="Wall-E Worlds – ein Weltraum-Abenteuer in 3D: Jump and Run, Raumschiff-Flüge und Endgegner. Fan-Spiel, erdacht von einem 8-jährigen Kind.">
 <title>Wall-E Worlds</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -150,9 +151,18 @@ body.touch #touch[data-mode="flight"] #flightHint, body.touch #touch[data-mode="
 @keyframes fadeout { to { opacity: 0; } }
 
 /* ---------- Hinweise, Laden ---------- */
-#rotate { position: absolute; inset: 0; z-index: 60; background: #05061af2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 20px; font-size: 20px; font-weight: 800; }
-#rotate div { font-size: 64px; animation: rot 1.6s infinite; }
-@keyframes rot { 50% { transform: rotate(90deg); } }
+/* Dreh-Hinweis wie bei Flauschi: nur Touch-Geräte im Hochformat, liegt über allem und fängt alle Tipper ab */
+#rotate { display: none; position: fixed; inset: 0; z-index: 2147483000; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; padding: 24px; text-align: center; touch-action: none; background: linear-gradient(#05061a, #2a3d7a); color: #fff; }
+@media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
+#rotate .fd-st { perspective: 600px; }
+#rotate .fd-ph { position: relative; width: 26vw; height: 44vw; max-width: 150px; max-height: 250px; border-radius: 5vw; background: linear-gradient(145deg, #fff, #c8d0e6); box-shadow: inset -6px -8px 0 rgba(0,0,0,.12), inset 4px 5px 0 rgba(255,255,255,.9), 0 18px 30px rgba(0,0,0,.45); animation: fd-turn 2.6s ease-in-out infinite; transform-style: preserve-3d; }
+#rotate .fd-sc { position: absolute; left: 12%; right: 12%; top: 9%; bottom: 14%; border-radius: 2.5vw; background: linear-gradient(160deg, #ffd23a, #ff9a1a); box-shadow: inset 0 3px 8px rgba(0,0,0,.35); }
+#rotate .fd-bt { position: absolute; left: 50%; bottom: 4%; width: 12%; height: 6%; margin-left: -6%; border-radius: 50%; background: #aab4cf; box-shadow: inset 0 2px 2px rgba(0,0,0,.25); }
+#rotate b { font-size: 7vw; font-weight: 900; color: var(--gold); text-shadow: 0 3px 0 #000; }
+#rotate span { font-size: 4.6vw; font-weight: 700; opacity: .9; }
+@keyframes fd-turn { 0%, 22% { transform: rotateX(14deg) rotateY(-18deg) rotateZ(0); } 55%, 88% { transform: rotateX(14deg) rotateY(-18deg) rotateZ(-90deg); } 100% { transform: rotateX(14deg) rotateY(-18deg) rotateZ(0); } }
+@media (prefers-reduced-motion: reduce) { #rotate .fd-ph { animation: none; transform: rotateX(14deg) rotateY(-18deg) rotateZ(-90deg); } }
+@media print { #rotate { display: none !important; } }
 #boot { position: absolute; inset: 0; z-index: 80; background: #05061a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; transition: opacity 0.4s; }
 #boot.gone { opacity: 0; pointer-events: none; }
 #bootMsg { font-weight: 800; opacity: 0.8; text-align: center; max-width: 90vw; }
@@ -311,10 +321,10 @@ body.touch #touch[data-mode="flight"] #flightHint, body.touch #touch[data-mode="
 </section>
 
 <!-- Querformat-Hinweis -->
-<div id="rotate" class="hidden"><div>📱↻</div><p>Dreh dein Gerät quer – dann macht es mehr Spaß!</p><button class="btn small" id="bRotOk">Trotzdem spielen</button></div>
+<div id="rotate" role="alert"><div class="fd-st"><div class="fd-ph"><div class="fd-sc"></div><div class="fd-bt"></div></div></div><b>Bitte quer halten</b><span>Dreh das Gerät zur Seite, dann geht es weiter.</span></div>
 <div id="boot"><div class="logo"><span class="l1">WALL·E</span><span class="l2">WORLDS</span></div><p id="bootMsg">Lädt …</p></div>
 
-<script>window.WWMETA = {"version":"1.0.0","built":"06.12.2026 14:50","credits":[["Idee und Spieldesign","I. (8 Jahre)"],["Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Fan-Spiel, nicht kommerziell. Alle 3D-Modelle selbst aus Grundformen gebaut, 3D mit three.js (MIT). Keine Daten nach außen, keine Werbung, keine Käufe."};</script>
+<script>window.WWMETA = {"version":"1.0.1","built":"06.12.2026 15:37","credits":[["Idee und Spieldesign","I. (8 Jahre)"],["Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Fan-Spiel, nicht kommerziell. Alle 3D-Modelle selbst aus Grundformen gebaut, 3D mit three.js (MIT). Keine Daten nach außen, keine Werbung, keine Käufe."};</script>
 <script>/* Wall-E Worlds · Spielkern ohne Grafik (läuft im Browser und in Node für Tests).
    Enthält: Figuren, Schwierigkeit, Level-Liste, Level-Erzeugung (mit Startwert, also immer gleich),
    Physik (Kästen, Plattformen), Spielstand (localStorage) und Sterne-Wertung.
@@ -2211,7 +2221,7 @@ const $ = id => document.getElementById(id);
 const META = window.WWMETA || { version: 'dev', credits: [] };
 let S = WL.load(localStorage);
 AU.sfxOn = S.sound; AU.musicOn = S.music;
-let cur = -1, ingame = false, rotOk = false, lastResult = null;
+let cur = -1, ingame = false, lastResult = null;
 const save = () => WL.save(localStorage, S);
 const isTouch = () => document.body.classList.contains('touch');
 
@@ -2257,8 +2267,15 @@ click('bFull', () => goFull());
 function goFull() {
   const de = document.documentElement, rf = de.requestFullscreen || de.webkitRequestFullscreen;
   if (!rf || document.fullscreenElement || document.webkitFullscreenElement) return;
-  try { const p = rf.call(de, { navigationUI: 'hide' }); if (p && p.then) p.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {}); } catch (e) {}
+  if (fullBusy) return; fullBusy = true;
+  const done = () => { fullBusy = false; };
+  try { const p = rf.call(de, { navigationUI: 'hide' }); if (p && p.then) p.then(() => { done(); try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(done); else done(); } catch (e) { done(); }
 }
+let fullBusy = false;
+// Automatischer Vollbildmodus auf Tablet/Handy: Browser erlauben ihn nur nach einer Berührung.
+// Darum beim ersten Tippen – und erneut, falls man ihn verlassen hat (z. B. Zurück-Geste). Als installierte App (Startbildschirm) ist er schon da.
+const autoFull = canFull && matchMedia('(pointer: coarse)').matches && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+if (autoFull) { $('bFull').classList.add('hidden'); ['touchend', 'click'].forEach(t => addEventListener(t, () => goFull(), { capture: true, passive: true })); }
 $('ver').textContent = 'v' + META.version;
 
 /* Einstellungen */
@@ -2368,7 +2385,7 @@ function hud(s) {
 }
 let toastT = 0;
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1800); }
-function leaveGame() { ingame = false; document.body.classList.remove('ingame'); $('hud').classList.add('hidden'); $('rotate').classList.add('hidden'); hudLast = {}; }
+function leaveGame() { ingame = false; document.body.classList.remove('ingame'); $('hud').classList.add('hidden'); hudLast = {}; }
 function end(r) {
   const L = WL.LEVELS[cur]; lastResult = r;
   const keepBolts = GM.dbg.mode();
@@ -2404,15 +2421,10 @@ click('bRestart', () => { GM.stop(); startLevel(cur, false); });
 click('bQuit', () => { GM.stop(); leaveGame(); show('s-map'); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && ingame && !GM.paused) pause(); });
 
-/* Querformat-Hinweis im Spiel */
-function checkRotate() {
-  const portrait = innerHeight > innerWidth * 1.05;
-  const r = $('rotate');
-  if (ingame && portrait && !rotOk) { r.classList.remove('hidden'); if (!GM.paused) GM.pause(true); r.dataset.paused = '1'; }
-  else if (!r.classList.contains('hidden')) { r.classList.add('hidden'); if (r.dataset.paused && ingame && $('s-pause').classList.contains('hidden')) GM.pause(false); r.dataset.paused = ''; }
-}
-addEventListener('resize', () => setTimeout(checkRotate, 50));
-click('bRotOk', () => { rotOk = true; checkRotate(); });
+/* Dreh-Hinweis (wie Flauschi): Anzeige per CSS; im Hochformat wird das Spiel angehalten, damit keine Herzen verloren gehen */
+const DQ = matchMedia('(orientation: portrait) and (pointer: coarse)');
+function checkRotate() { if (DQ.matches && ingame && !GM.paused) pause(); }
+if (DQ.addEventListener) DQ.addEventListener('change', checkRotate); else if (DQ.addListener) DQ.addListener(checkRotate);
 
 /* Über */
 function renderAbout() {
