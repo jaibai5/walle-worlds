@@ -4,7 +4,7 @@
    - Alles andere (three.js, Symbole): aus dem Speicher, sonst aus dem Netz und dann gespeichert.
    Der Spielstand liegt in localStorage und wird hier nie angefasst. */
 'use strict';
-const SW = {"version":"1.0.1","cache":"ww-1.0.1-dfc7b1e177","core":["./","index.html","manifest.webmanifest","icons/icon.svg","icons/icon-192.png","icons/icon-512.png","vendor/three-0.187.0/three.module.js","vendor/three-0.187.0/three.core.js"]};
+const SW = {"version":"1.1.0","cache":"ww-1.1.0-3abe042116","core":["./","index.html","manifest.webmanifest","icons/icon.svg","icons/icon-192.png","icons/icon-512.png","vendor/three-0.187.0/three.module.js","vendor/three-0.187.0/three.core.js"]};
 self.addEventListener('install', e => { e.waitUntil(caches.open(SW.cache).then(c => c.addAll(SW.core)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.indexOf('ww-') === 0 && k !== SW.cache).map(k => caches.delete(k)))).then(() => self.clients.claim()));
